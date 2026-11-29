@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>赛博霓虹贪吃蛇｜Sara</title>
+    <title>霓虹冰境贪吃蛇｜Sara</title>
     <style>
         * {
             margin: 0;
@@ -13,178 +13,32 @@
         }
         body {
             min-height: 100vh;
-            background: #040711;
+            background: #141c30;
             background-image:
-                radial-gradient(circle at top left, #122850 0, transparent 380px),
-                radial-gradient(circle at bottom right, #271244 0, transparent 420px);
+                radial-gradient(circle at top left, #294b80 0, transparent 400px),
+                radial-gradient(circle at bottom right, #503b78 0, transparent 440px);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            color: #fff;
+            color: #f0f6ff;
             padding: 24px;
             overflow: hidden;
         }
-        /* 星空网格特效 */
         .grid-bg{
             position: fixed;
             inset:0;
             z-index:-1;
             background-image:
-                linear-gradient(rgba(80,130,255,0.12) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(80,130,255,0.12) 1px, transparent 1px);
+                linear-gradient(rgba(140, 190, 255, 0.18) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(140, 190, 255, 0.18) 1px, transparent 1px);
             background-size: 36px 36px;
-            mask-image: linear-gradient(to bottom, black, transparent 92%);
+            mask-image: linear-gradient(to bottom, black, transparent 94%);
         }
         .container {
             padding: 36px;
             border-radius: 26px;
-            background: rgba(255,255,255,0.06);
-            border: 2px solid #4a8dff;
+            background: rgba(255,255,255,0.12);
+            border: 2px solid #82aaff;
             box-shadow:
-                0 0 50px rgba(28, 80, 255, 0.32),
-                inset 0 0 36px rgba(140, 70, 255, 0.05);
-            backdrop-filter: blur(18px);
-            text-align: center;
-        }
-        h1 {
-            font-size: 2.7rem;
-            background: linear-gradient(90deg,#3deeff,#ff84f8);
-            -webkit-background-clip: text;
-            color: transparent;
-            text-shadow: 0 0 24px rgba(70,150,255,0.45);
-            margin-bottom: 18px;
-        }
-        canvas {
-            border: 2px solid #72aaff;
-            box-shadow: 0 0 30px rgba(40, 100, 255, 0.45);
-            border-radius: 14px;
-            background: #060a16;
-        }
-        .info-box{
-            margin-top:16px;
-            display:flex;
-            justify-content: space-between;
-            gap:20px;
-            flex-wrap:wrap;
-            justify-content:center;
-            color:#b9c9ff;
-            font-size:1.15rem;
-        }
-        button{
-            margin-top:18px;
-            padding:14px 26px;
-            border:none;
-            border-radius:16px;
-            font-size:17px;
-            font-weight:bold;
-            cursor:pointer;
-            transition:0.3s ease;
-            background: linear-gradient(135deg,#2478ff,#9542ff);
-            color:#fff;
-            box-shadow:0 0 22px rgba(70,90,255,0.5);
-        }
-        button:hover{
-            transform: translateY(-4px);
-            box-shadow:0 0 38px rgba(110,140,255,0.7);
-        }
-        .tip-text{
-            margin-top:12px;
-            color:#8898bb;
-            font-size:0.98rem;
-        }
-    </style>
-</head>
-<body>
-    <div class="grid-bg"></div>
-    <div class="container">
-        <h1>赛博霓虹贪吃蛇</h1>
-        <canvas id="gameCanvas" width="440" height="440"></canvas>
-        <div class="info-box">
-            <div>分数：<span id="score">0</span></div>
-            <div>最高分：<span id="highScore">0</span></div>
-        </div>
-        <button onclick="restartGame()">重新开局</button>
-        <div class="tip-text">方向键 ↑ ↓ ← → 操控｜点一下页面开启音效</div>
-    </div>
-
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const scoreEl = document.getElementById('score');
-        const highScoreEl = document.getElementById('highScore');
-
-        const boxSize = 22;
-        const w = canvas.width;
-        const h = canvas.height;
-
-        let snake, food, dir, nextDir, score, highScore, gameLoopId;
-        let audioCtx;
-        let audioStarted = false;
-
-        // 启动音频
-        function startAudio(){
-            if(audioStarted) return;
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            audioStarted = true;
-        }
-        document.body.addEventListener('click', startAudio, {once:true});
-
-        // 简单好听的音效
-        function playTone(freq, dur, type='sine'){
-            if(!audioCtx) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.type = type;
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-            osc.start();
-            osc.stop(audioCtx.currentTime + dur);
-        }
-        function eatSound(){
-            playTone(620,0.08);
-            setTimeout(()=>playTone(880,0.12), 70);
-        }
-        function crashSound(){
-            playTone(180,0.35,'sawtooth');
-        }
-
-        function initGame(){
-            snake = [
-                {x: w/2, y: h/2}
-            ];
-            dir = {x:boxSize, y:0};
-            nextDir = {...dir};
-            score = 0;
-            highScore = +localStorage.getItem('snakeHigh') || 0;
-            highScoreEl.innerText = highScore;
-            spawnFood();
-        }
-        function spawnFood(){
-            food = {
-                x: Math.floor(Math.random()*(w/boxSize))*boxSize,
-                y: Math.floor(Math.random()*(h/boxSize))*boxSize
-            };
-        }
-        function restartGame(){
-            clearInterval(gameLoopId);
-            initGame();
-            gameLoop();
-        }
-
-        function update(){
-            dir = {...nextDir};
-            const head = {
-                x: snake[0].x + dir.x,
-                y: snake[0].y + dir.y
-            };
-            snake.unshift(head);
-
-            // 吃到食物
-            if(head.x === food.x && head.y === food.y){
-                score++;
-                scoreEl.innerText = score;
-               
+        
