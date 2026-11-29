@@ -1,177 +1,190 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<title>Sara 的猜数字游戏｜科技高亮版</title>
-<style>
-*{
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: "Segoe UI", Roboto, monospace;
-}
-
-body{
-  min-height: 100vh;
-  background: #050812;
-  background-image:
-    radial-gradient(circle at top left, #0f2044 0, transparent 340px),
-    radial-gradient(circle at bottom right, #200f38 0, transparent 380px);
-  color: #ffffff;
-  padding: 40px 24px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.box{
-  width: min(90vw, 640px);
-  padding: 42px;
-  border-radius: 24px;
-  background: rgba(255,255,255,0.07);
-  border: 2px solid #4488ff;
-  box-shadow:
-    0 0 40px #2266ff44,
-    inset 0 0 30px #7733ff08;
-  backdrop-filter: blur(16px);
-}
-
-h1{
-  font-size: 2.6rem;
-  text-align: center;
-  background: linear-gradient(90deg,#39e8ff,#ff7cf7);
-  -webkit-background-clip: text;
-  color: transparent;
-  text-shadow: 0 0 22px #5599ff66;
-  margin-bottom: 24px;
-}
-
-.desc{
-  text-align: center;
-  color: #d8e4ff;
-  font-size: 1.15rem;
-  margin-bottom: 34px;
-}
-
-.input-wrap{
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-bottom: 28px;
-}
-
-input{
-  width: 175px;
-  padding: 16px 20px;
-  font-size: 20px;
-  border-radius: 16px;
-  border: 2px solid #4477bb;
-  background: rgba(255,255,255,0.08);
-  color: #fff;
-  outline: none;
-  transition: 0.3s ease;
-}
-
-input:focus{
-  border-color: #70bbff;
-  box-shadow: 0 0 20px #4488ff77;
-}
-
-button{
-  padding: 16px 24px;
-  border: none;
-  border-radius: 16px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.3s ease;
-}
-
-#guessBtn{
-  background: linear-gradient(135deg,#1a7bff,#993dff);
-  color: #fff;
-  box-shadow: 0 0 22px #4466ff66;
-}
-
-#resetBtn{
-  background: #11182b;
-  color: #6cebff;
-  border: 2px solid #3388ff;
-}
-
-button:hover{
-  transform: translateY(-4px);
-  box-shadow: 0 0 32px #7799ff77;
-}
-
-#tip{
-  font-size: 1.5rem;
-  text-align: center;
-  margin-bottom:16px;
-  font-weight: 800;
-}
-
-#count{
-  text-align: center;
-  color: #b8c8ff;
-  font-size: 1.1rem;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博霓虹贪吃蛇｜Sara</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Roboto, monospace;
+        }
+        body {
+            min-height: 100vh;
+            background: #040711;
+            background-image:
+                radial-gradient(circle at top left, #122850 0, transparent 380px),
+                radial-gradient(circle at bottom right, #271244 0, transparent 420px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 24px;
+            overflow: hidden;
+        }
+        /* 星空网格特效 */
+        .grid-bg{
+            position: fixed;
+            inset:0;
+            z-index:-1;
+            background-image:
+                linear-gradient(rgba(80,130,255,0.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(80,130,255,0.12) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: linear-gradient(to bottom, black, transparent 92%);
+        }
+        .container {
+            padding: 36px;
+            border-radius: 26px;
+            background: rgba(255,255,255,0.06);
+            border: 2px solid #4a8dff;
+            box-shadow:
+                0 0 50px rgba(28, 80, 255, 0.32),
+                inset 0 0 36px rgba(140, 70, 255, 0.05);
+            backdrop-filter: blur(18px);
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.7rem;
+            background: linear-gradient(90deg,#3deeff,#ff84f8);
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 24px rgba(70,150,255,0.45);
+            margin-bottom: 18px;
+        }
+        canvas {
+            border: 2px solid #72aaff;
+            box-shadow: 0 0 30px rgba(40, 100, 255, 0.45);
+            border-radius: 14px;
+            background: #060a16;
+        }
+        .info-box{
+            margin-top:16px;
+            display:flex;
+            justify-content: space-between;
+            gap:20px;
+            flex-wrap:wrap;
+            justify-content:center;
+            color:#b9c9ff;
+            font-size:1.15rem;
+        }
+        button{
+            margin-top:18px;
+            padding:14px 26px;
+            border:none;
+            border-radius:16px;
+            font-size:17px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:0.3s ease;
+            background: linear-gradient(135deg,#2478ff,#9542ff);
+            color:#fff;
+            box-shadow:0 0 22px rgba(70,90,255,0.5);
+        }
+        button:hover{
+            transform: translateY(-4px);
+            box-shadow:0 0 38px rgba(110,140,255,0.7);
+        }
+        .tip-text{
+            margin-top:12px;
+            color:#8898bb;
+            font-size:0.98rem;
+        }
+    </style>
 </head>
 <body>
-  <div class="box">
-    <h1>✨猜数字游戏｜科技高亮版✨</h1>
-    <p class="desc">系统已随机生成 1～100 的目标数字，开始破译！</p >
-
-    <div class="input-wrap">
-      <input id="guessInput" placeholder="输入猜测数字">
-      <button id="guessBtn" onclick="check()">猜！</button>
-      <button id="resetBtn" onclick="newGame()">重启系统</button>
+    <div class="grid-bg"></div>
+    <div class="container">
+        <h1>赛博霓虹贪吃蛇</h1>
+        <canvas id="gameCanvas" width="440" height="440"></canvas>
+        <div class="info-box">
+            <div>分数：<span id="score">0</span></div>
+            <div>最高分：<span id="highScore">0</span></div>
+        </div>
+        <button onclick="restartGame()">重新开局</button>
+        <div class="tip-text">方向键 ↑ ↓ ← → 操控｜点一下页面开启音效</div>
     </div>
 
-    <p id="tip"></p >
-    <p id="count"></p >
-  </div>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('highScore');
 
-<script>
-let secret;
-let times;
+        const boxSize = 22;
+        const w = canvas.width;
+        const h = canvas.height;
 
-function newGame(){
-  secret = Math.floor(Math.random()*100)+1;
-  times = 0;
-  document.getElementById("tip").innerText = "";
-  document.getElementById("count").innerText = "";
-  document.getElementById("guessInput").value = "";
-}
+        let snake, food, dir, nextDir, score, highScore, gameLoopId;
+        let audioCtx;
+        let audioStarted = false;
 
-function check(){
-  let num = Number(document.getElementById("guessInput").value);
-  times++;
-  let tipDom = document.getElementById("tip");
-  let countDom = document.getElementById("count");
+        // 启动音频
+        function startAudio(){
+            if(audioStarted) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            audioStarted = true;
+        }
+        document.body.addEventListener('click', startAudio, {once:true});
 
-  if(isNaN(num) || num<1 || num>100){
-    tipDom.innerText = "⚠️非法输入！范围：1–100";
-    tipDom.style.color = "#ff7777";
-    return;
-  }
+        // 简单好听的音效
+        function playTone(freq, dur, type='sine'){
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        }
+        function eatSound(){
+            playTone(620,0.08);
+            setTimeout(()=>playTone(880,0.12), 70);
+        }
+        function crashSound(){
+            playTone(180,0.35,'sawtooth');
+        }
 
-  if(num > secret){
-    tipDom.innerText = "📡大了！往小一点！";
-    tipDom.style.color = "#ff99bb";
-  }else if(num < secret){
-    tipDom.innerText = "📡太小啦！再大一点！";
-    tipDom.style.color = "#66eeff";
-  }else{
-    tipDom.innerText = "🎉破译成功！就是它！";
-    tipDom.style.color = "#88ffbb";
-  }
-  countDom.innerText = `已尝试次数：${times}`;
-}
+        function initGame(){
+            snake = [
+                {x: w/2, y: h/2}
+            ];
+            dir = {x:boxSize, y:0};
+            nextDir = {...dir};
+            score = 0;
+            highScore = +localStorage.getItem('snakeHigh') || 0;
+            highScoreEl.innerText = highScore;
+            spawnFood();
+        }
+        function spawnFood(){
+            food = {
+                x: Math.floor(Math.random()*(w/boxSize))*boxSize,
+                y: Math.floor(Math.random()*(h/boxSize))*boxSize
+            };
+        }
+        function restartGame(){
+            clearInterval(gameLoopId);
+            initGame();
+            gameLoop();
+        }
 
-newGame();
-</script>
-</body>
-</html>
+        function update(){
+            dir = {...nextDir};
+            const head = {
+                x: snake[0].x + dir.x,
+                y: snake[0].y + dir.y
+            };
+            snake.unshift(head);
+
+            // 吃到食物
+            if(head.x === food.x && head.y === food.y){
+                score++;
+                scoreEl.innerText = score;
+               
