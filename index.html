@@ -2,10 +2,66 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Sara 的小网站</title>
+<title>Sara 的猜数字游戏</title>
+<style>
+*{
+  font-family: sans-serif;
+}
+body{
+  background:#fff8e8;
+  padding:30px;
+}
+h1{
+  color:#ff6b8b;
+}
+button{
+  background:#ff9eb5;
+  border:none;
+  padding:8px 16px;
+  border-radius:8px;
+  font-size:16px;
+  cursor:pointer;
+}
+input{
+  padding:7px;
+  font-size:16px;
+}
+</style>
 </head>
 <body>
-<h1>哈喽！这里是 Sara 的网页✨</h1>
-<p>太棒啦！成功上线！</p >
+  <h1>✨猜数字游戏✨</h1>
+  <p>我心里想了一个 1～100 的数字！你来猜猜！</p >
+
+  <input id="guessInput" placeholder="输入你的猜测">
+  <button onclick="check()">猜！</button>
+
+  <p id="tip"></p >
+  <p id="count"></p >
+
+<script>
+let secret = Math.floor(Math.random()*100)+1;
+let times = 0;
+
+function check(){
+  let num = Number(document.getElementById("guessInput").value);
+  times++;
+  let tipText = document.getElementById("tip");
+  let countText = document.getElementById("count");
+
+  if(!num || num<1 || num>100){
+    tipText.innerText = "⚠️ 要输入 1 到 100 之间的数字哦！";
+    return;
+  }
+
+  if(num === secret){
+    tipText.innerText = `🎉猜对啦！就是 ${secret}！！`;
+    countText.innerText = `一共猜了 ${times} 次！`;
+  }else if(num > secret){
+    tipText.innerText = "太大啦！往小猜猜～";
+  }else{
+    tipText.innerText = "太小啦！再大一点！";
+  }
+}
+</script>
 </body>
 </html>
